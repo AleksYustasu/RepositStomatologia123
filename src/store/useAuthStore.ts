@@ -46,19 +46,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     const savedUser = AppStorage.getUser<User>();
     const savedLanguage = AppStorage.getLanguage() as SupportedLanguage | undefined;
 
-    if (accessToken && storedRefreshToken && !TokenManager.isTokenExpired()) {
+    if (accessToken) {
       set({
         user: savedUser || null,
         token: accessToken,
-        refreshToken: storedRefreshToken,
+        refreshToken: storedRefreshToken || null,
         isAuthenticated: true,
         language: savedLanguage || Config.DEFAULT_LANGUAGE,
         biometricEnabled: AppStorage.isBiometricEnabled(),
       });
-    } else if (storedRefreshToken && !TokenManager.isTokenExpired(storedRefreshToken)) {
+    } else if (storedRefreshToken) {
       get().refreshSession();
     } else {
-      TokenManager.clearTokens();
       set({
         user: null,
         token: null,
